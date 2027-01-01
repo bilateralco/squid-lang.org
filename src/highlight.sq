@@ -198,9 +198,8 @@ test "definitions, effects and interpolation" {
 }
 
 test "highlighting preserves all standard library and example sources" {
-    let base = if fs.exists("compiler/lib/std") { "" } else { "../" }
     for dir in ["compiler/lib/std", "examples"] {
-        let root = base + dir + "/"
+        let root = "squid/" + dir + "/"
         for name in fs.walk(root)? {
             if !name.ends_with(".sq") { continue }
             let code = fs.read_text(root + name)?

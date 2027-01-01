@@ -1,6 +1,6 @@
 #!/bin/sh
 # Tries the image of the site as it runs in public: no network, no rights, nothing to write to but /tmp.
-#   site/tests/image.sh IMAGE        DOCKER=podman for another tool
+#   tests/image.sh IMAGE        DOCKER=podman for another tool
 set -eu
 docker=${DOCKER:-docker}
 image=$1

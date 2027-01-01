@@ -14,7 +14,7 @@ fn body(text: str) !alloc -> str {
 
 pub fn read(root: str) !alloc !fs -> Result(Vec(Chapter)) {
     let out: Vec(Chapter) = []
-    let folder = root + "/../docs/book/"
+    let folder = root + "/squid/docs/book/"
     for file in fs.list(folder)? {
         let .some(h) = (file.strip_suffix(".md") ?? "").split_once("-") else { continue }
         let text = body(fs.read_text(folder + file)?)

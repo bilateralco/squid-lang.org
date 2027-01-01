@@ -241,8 +241,8 @@ pub fn parts(root: str) !alloc !fs -> Result(HashMap(str, str)) {
     out["states"] = states(said(seat, "map"), steps[1..].map(|l| (l.split_once(". ").map(|h| h.after) ?? "").split(":")[0]))
     out["states_said"] = html.escape(steps.join("\n"))
     let runtime = 0
-    for name in fs.list(root + "/../compiler/lib/runtime")? {
-        if name.ends_with(".c") || name.ends_with(".h") { runtime += fs.read_text("${root}/../compiler/lib/runtime/${name}")?.lines().len() }
+    for name in fs.list(root + "/squid/compiler/lib/runtime")? {
+        if name.ends_with(".c") || name.ends_with(".h") { runtime += fs.read_text("${root}/squid/compiler/lib/runtime/${name}")?.lines().len() }
     }
     out["runtime_lines"] = "${runtime / 1000},${"${runtime % 1000 / 100 * 100}".pad_start(3, "0")}"
     .ok(out)

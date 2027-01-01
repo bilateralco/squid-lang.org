@@ -196,7 +196,7 @@ fn generations(recorded: str) !alloc -> str {
 /// Lines of the compiler in Squid. The library inside it is generated.
 fn compiler_lines(root: str) !alloc !fs -> Result(str) {
     let n = 0
-    let dir = root + "/../self/src/"
+    let dir = root + "/squid/self/src/"
     for name in fs.list(dir)? { if name.ends_with(".sq") && name != "library.sq" { n += fs.read_text(dir + name)?.lines().len() } }
     .ok("${n / 1000},${"${n % 1000}".pad_start(3, "0")}")
 }

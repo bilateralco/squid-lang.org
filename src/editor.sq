@@ -1,5 +1,5 @@
 //! "Try Squid" in the browser: the compiler itself looks at every change. `squidc build --target web` makes a module of it, and
-//! `site/live/try.js` carries the text to and fro.
+//! `live/try.js` carries the text to and fro.
 import "std/json"
 import "std/time"
 import "squidc" as compiler

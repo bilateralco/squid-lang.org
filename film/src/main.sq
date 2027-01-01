@@ -1,11 +1,11 @@
 //! Makes the moving water of the front page, from the waves to the finished files:
 //!
-//!     squidc build site/film -o film
-//!     ./film sea site/static             the sea, as a film for large and small screens and as a picture
-//!     ./film drop FOLDER                 the splash as particles; takes some minutes
-//!     ./film splash FOLDER site/static   pictures of it, and of a ring
+//!     squidc build film -o build/film
+//!     ./build/film sea static             the sea, as a film for large and small screens and as a picture
+//!     ./build/film drop FOLDER            the splash as particles; takes some minutes
+//!     ./build/film splash FOLDER static   pictures of it, and of a ring
 //!
-//! `./film still 0.3 1280 800 out.ppm` shows one moment of the sea, `./film look FOLDER/0010.bin out.ppm` one of the splash.
+//! `./build/film still 0.3 1280 800 out.ppm` shows one moment of the sea, `./build/film look FOLDER/0010.bin out.ppm` one of the splash.
 import "std/bytes"
 import "std/env"
 import "std/fs"

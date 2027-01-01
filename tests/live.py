@@ -1,4 +1,4 @@
-"""Run after squidc build site -o site/build/site."""
+"""Run after squidc build . -o build/site."""
 from concurrent.futures import ThreadPoolExecutor
 from html import unescape
 from http.client import HTTPConnection
@@ -25,7 +25,9 @@ def request(path, status=200, data=None, method=None, **headers):
     response = conn.getresponse()
     assert response.status == status, (path, response.status, status)
     policy = response.getheader("Content-Security-Policy", "")
-    for rule in ("default-src 'self'", "script-src 'none'", "style-src 'self' 'unsafe-inline'",
+    # Only the pages that start a Squid program may run a script.
+    runs = path in ("/", "/tour/", "/examples/") or path.startswith("/try/")
+    for rule in ("default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'" if runs else "script-src 'none'", "style-src 'self' 'unsafe-inline'",
                  "frame-ancestors 'self'", "form-action 'self'", "base-uri 'none'"):
         assert rule in policy, policy
     assert response.getheader("Referrer-Policy") == "same-origin"
@@ -173,7 +175,7 @@ os.execv(exe, [exe, *sys.argv[1:]])
 """)
     wrapper.chmod(0o700)
     env = dict(os.environ, PORT=str(port), TRUST_PROXY="1", SQUIDC=str(wrapper),
-               REAL_SQUIDC=str(SITE.parent / "zig-out/bin/squidc"))
+               REAL_SQUIDC=str(SITE / "squid/zig-out/bin/squidc"))
     server = subprocess.Popen([SITE / "build/site", "serve"], cwd=root, env=env)
     try:
         for _ in range(100):

@@ -119,12 +119,17 @@ fn Site.assets(self: Site) !alloc !fs -> Result(unit) {
 /// Every link to a page of the site or a file of the repository has to lead somewhere.
 fn links(root: str, out: str) !alloc !fs -> Result(unit) {
     let source = "https://github.com/bilateralco/squid-lang"
+    let own = source + ".org"
     for file in fs.walk(out)? {
         if !file.ends_with(".html") { continue }
         for part in fs.read_text(out + "/" + file)?.split("href=\"")[1..] {
             let link = html.unescape(part.split("\"")[0].split("#")[0].split("?")[0])
-            let target = if link == source + "/tree/main" || link.starts_with(source + "/blob/main/") || link.starts_with(source + "/tree/main/") {
-                root + "/../" + link[source.len() + 10..]
+            let target = if link == own {
+                root
+            } else if link.starts_with(own + "/blob/main/") || link.starts_with(own + "/tree/main/") {
+                root + link[own.len() + 10..]
+            } else if link == source + "/tree/main" || link.starts_with(source + "/blob/main/") || link.starts_with(source + "/tree/main/") {
+                root + "/squid/" + link[source.len() + 10..]
             } else if link.starts_with("/") && !link.starts_with("/live/") && !link.starts_with("/try/") {
                 out + link
             } else if link == source + "/issues" || link.starts_with(source + "/releases/tag/v") {
@@ -197,10 +202,10 @@ test "a release on the page of changes has its number, its date and its files" {
 }
 
 fn build(root: str) !alloc !io !fs !env !proc !panic -> Result(unit) {
-    let exe = env.get("SQUIDC") ?? root + "/../zig-out/bin/squidc"
+    let exe = env.get("SQUIDC") ?? root + "/squid/zig-out/bin/squidc"
     let site = Site { root, exe, frame: fs.read_text(root + "/templates/doc.html")? }
     let template = fs.read_text(root + "/templates/home.html")?
-    let changes = fs.read_text(root + "/../CHANGELOG.md")?
+    let changes = fs.read_text(root + "/squid/CHANGELOG.md")?
     let version = released(changes).ok_or("the changelog names no release")?
     let out = root + "/out"
     if fs.exists(out) { fs.remove_all(out)? }
@@ -229,20 +234,20 @@ fn build(root: str) !alloc !io !fs !env !proc !panic -> Result(unit) {
     site.write("index.html", home.render(root, template, version, parts)?)?
     site.write("tour/index.html", home.render(root, fs.read_text(root + "/templates/tour.html")?, version, parts)?)?
     site.urls.push("/tour/")
-    let guide = fs.read_text(root + "/../docs/guide.md")?
+    let guide = fs.read_text(root + "/squid/docs/guide.md")?
     site.guide()?
     site.page("/guide/all/", markdown.render(guide), "All of Squid on one page.")?
     for p in PAGES {
         let [name, about] = p else { continue }
-        site.page("/${name}/", markdown.render(fs.read_text("${root}/../docs/${name}.md")?), about)?
+        site.page("/${name}/", markdown.render(fs.read_text("${root}/squid/docs/${name}.md")?), about)?
     }
     site.library(modules)?
     site.page("/examples/", samples.page(root, examples)?, "Whole programs in Squid, with what they can do and what they print.")?
     // The server takes them from there for "Try Squid".
-    for s in samples.all() { if s.files.is_empty() { fs.copy("${root}/../examples/${s.file}.sq", "${out}/examples/${s.file}.sq")? } }
+    for s in samples.all() { if s.files.is_empty() { fs.copy("${root}/squid/examples/${s.file}.sq", "${out}/examples/${s.file}.sq")? } }
     fs.copy(root + "/record/mandelbrot.png", out + "/mandelbrot.png")?
     site.page("/changelog/", markdown.render(changelog(changes)), "Every release of Squid, and what changed in it.")?
-    fs.copy(root + "/../tools/install.sh", out + "/install.sh")?
+    fs.copy(root + "/squid/tools/install.sh", out + "/install.sh")?
     site.write("llms.txt", INTRO + "\n" + guide)?
     site.page("/404.html", markdown.render("# Page not found\n\n[Back to Squid](/)"), "Page not found.")?
     site.write("robots.txt", "User-agent: *\nAllow: /\nSitemap: ${server.ORIGIN}/sitemap.xml\n")?
@@ -254,7 +259,7 @@ fn build(root: str) !alloc !io !fs !env !proc !panic -> Result(unit) {
 }
 
 fn main() !alloc !io !fs !env !proc !thread !net !time !rand !panic -> Result(unit) {
-    let root = if fs.exists("site/templates/doc.html") { "site" } else { "." }
+    let root = "."
     match env.args() {
         ["build"] => build(root)
         ["record"] => record.write(root, .none)
@@ -266,6 +271,6 @@ fn main() !alloc !io !fs !env !proc !thread !net !time !rand !panic -> Result(un
             let _ = task.spawn(|| dev.watch(root, board, build))
             server.serve(root, .some(board))
         }
-        _ => .err(error("usage: squidc run site -- build|serve|dev|record [NAME]"))
+        _ => .err(error("usage: squidc run . -- build|serve|dev|record [NAME]"))
     }
 }

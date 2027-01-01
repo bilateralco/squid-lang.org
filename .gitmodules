@@ -1,0 +1,3 @@
+[submodule "squid"]
+	path = squid
+	url = https://github.com/bilateralco/squid-lang.git

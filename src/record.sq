@@ -1,4 +1,4 @@
-//! `squidc run site -- record`: runs the examples for real and keeps what happened in record/, so that every
+//! `squidc run . -- record`: runs the examples for real and keeps what happened in record/, so that every
 //! build of the site shows the same runs. For a quiet computer.
 import "std/env"
 import "std/fs"
@@ -75,7 +75,7 @@ fn watcher(root: str, exe: str, work: str) !alloc !fs !proc -> Result(str) {
 
 /// The compiler in Squid, written out in C by the Zig compiler, by itself, and by the one that it built then.
 fn itself(root: str, exe: str, work: str) !alloc !fs !proc !time -> Result(str) {
-    let source = root + "/../self"
+    let source = root + "/squid/self"
     let _ = output(proc.Command { program: exe, args: ["run", source + "/pack.sq"], cwd: .some(root + "/..") })?
     let out = ""
     let compiler = exe
@@ -130,7 +130,7 @@ fn proof(root: str, exe: str, work: str) !alloc !fs !proc -> Result(str) {
 
 /// A program of examples/, built to run beside others.
 fn built(root: str, exe: str, work: str, name: str) !alloc !proc -> Result(str) {
-    let _ = output(proc.Command { program: exe, args: ["build", "${root}/../examples/${name}.sq", "--release", "-o", "${work}/${name}"] })?
+    let _ = output(proc.Command { program: exe, args: ["build", "${root}/squid/examples/${name}.sq", "--release", "-o", "${work}/${name}"] })?
     .ok("${work}/${name}")
 }
 
@@ -198,14 +198,14 @@ fn talk(root: str, exe: str) !alloc !proc -> Result(str) {
         "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",
         "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"word_count\",\"arguments\":{\"text\":\"eight arms and two tentacles\"}}}",
     ]
-    let said = output(proc.Command { program: exe, args: ["run", root + "/../examples/mcp.sq"], input: asks.join("\n") + "\n" })?.text().trim().lines()
+    let said = output(proc.Command { program: exe, args: ["run", root + "/squid/examples/mcp.sq"], input: asks.join("\n") + "\n" })?.text().trim().lines()
     let [hello, count] = said else { return .err(error("mcp.sq said ${said}")) }
     .ok("< ${asks[0]}\n> ${hello}\n< ${asks[1]}\n< ${asks[2]}\n> ${count}")
 }
 
 /// The list as it starts, and after one arrow down and the space bar.
 fn screens(root: str, exe: str, work: str) !alloc !fs !proc -> Result(str) {
-    let code = fs.read_text(root + "/../examples/tui.sq")?.split("\nfn main()")[0] + "\n" + fs.read_text(root + "/code/live/tui.sq")?
+    let code = fs.read_text(root + "/squid/examples/tui.sq")?.split("\nfn main()")[0] + "\n" + fs.read_text(root + "/code/live/tui.sq")?
     let main = "\nfn main() !alloc !io -> Result(unit) {\n    let list = \"\"\n    for key in [\"\", \"down\", \" \"] {\n        let [now, screen] = json.decode<Vec(str)>(press(list, key)?)? else { continue }\n        list = now\n        if key != \"down\" { print(screen + \"\\n\") }\n    }\n    .ok\n}\n"
     fs.write_text(work + "/tui.sq", code + main)?
     .ok(output(proc.Command { program: exe, args: ["run", work + "/tui.sq"] })?.text())
@@ -236,7 +236,7 @@ fn examples(root: str, exe: str, work: str) !alloc !fs !net !proc !thread !time 
 fn compiler(root: str, exe: str, work: str) !alloc !proc -> Result(str) {
     let _ = output(proc.Command { program: exe, args: ["run", "self/pack.sq"], cwd: .some(root + "/..") })?
     let prover = work + "/squidc"
-    let _ = output(proc.Command { program: exe, args: ["build", root + "/../self", "--release", "-o", prover] })?
+    let _ = output(proc.Command { program: exe, args: ["build", root + "/squid/self", "--release", "-o", prover] })?
     .ok(prover)
 }
 
@@ -254,7 +254,7 @@ fn faults(root: str, exe: str, work: str) !alloc !proc -> Result(str) {
 /// All runs, or the one that is named. One after the other, as most of them measure time.
 pub fn write(root: str, only: Option(str)) !alloc !fs !env !net !proc !io !thread !time -> Result(unit) {
     let here = env.cwd() ?? "."
-    let exe = env.get("SQUIDC") ?? path.join(here, root + "/../zig-out/bin/squidc")
+    let exe = env.get("SQUIDC") ?? path.join(here, root + "/squid/zig-out/bin/squidc")
     let work = path.join(here, root + "/build/record")
     fs.make_dir(work)?
     for name in ["watcher", "threads", "hang", "hang.py", "hang.mjs", "profile", "self", "search", "packed", "seat", "faults", "samples"] {

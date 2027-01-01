@@ -1,4 +1,4 @@
-//! `squidc run site -- dev`: the site, always as the files are now.
+//! `squidc run . -- dev`: the site, always as the files are now.
 import "std/env"
 import "std/fs"
 import "std/proc"
@@ -17,7 +17,7 @@ fn stamps(root: str) !alloc !fs -> HashMap(str, f64) {
         }
     }
     // The compiler is part of the page: "Try Squid" runs it in the browser.
-    for dir in ["/../docs/", "/../docs/book/", "/../examples/", "/../self/src/"] {
+    for dir in ["/squid/docs/", "/squid/docs/book/", "/squid/examples/", "/squid/self/src/"] {
         for file in fs.list(root + dir) ?? [] {
             if let .ok(at) = fs.modified(root + dir + file) { out[root + dir + file] = at }
         }
@@ -27,7 +27,7 @@ fn stamps(root: str) !alloc !fs -> HashMap(str, f64) {
 
 fn compile(root: str, out: str) !alloc !env !fs !proc -> str {
     if let .err(e) = fs.make_dir(root + "/build") { return "${e}" }
-    match proc.run([env.get("SQUIDC") ?? root + "/../zig-out/bin/squidc", "build", root, "-o", root + "/build/" + out]) {
+    match proc.run([env.get("SQUIDC") ?? root + "/squid/zig-out/bin/squidc", "build", root, "-o", root + "/build/" + out]) {
         .ok(r) => if r.code == 0 { "" } else { str.from_utf8_lossy(r.err) + r.text() }
         .err(e) => "${e}"
     }

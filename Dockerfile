@@ -1,4 +1,4 @@
-# The website: docker build -f site/Dockerfile .
+# The website: docker build .   The language has to be there first: git submodule update --init
 # Squid builds itself, and then its own site. What runs is the server, the pages, and squidc for /try/.
 FROM debian:trixie-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -10,12 +10,12 @@ RUN set -eu; case "$(uname -m)" in \
     curl -fsSL --retry 3 -o /tmp/zig.tar.xz https://ziglang.org/download/0.16.0/$name.tar.xz; \
     echo "$sum  /tmp/zig.tar.xz" | sha256sum -c -; \
     tar -xJf /tmp/zig.tar.xz -C /opt; ln -s /opt/$name/zig /usr/local/bin/zig
-WORKDIR /squid
+WORKDIR /site
 COPY . .
 ENV SQUID_CC=clang
-RUN zig build --release=safe && zig-out/bin/squidc run self/pack.sq && zig-out/bin/squidc build self -o /usr/local/bin/squidc
-RUN squidc test site && squidc test site/film && SQUIDC=/usr/local/bin/squidc squidc run site -- build && squidc build site -o /srv/server
-RUN mkdir -p /srv/code && cp -r site/code/try /srv/code/try && mv site/out /srv/out
+RUN cd squid && zig build --release=safe && zig-out/bin/squidc run self/pack.sq && zig-out/bin/squidc build self -o /usr/local/bin/squidc
+RUN squidc test . && squidc test film && SQUIDC=/usr/local/bin/squidc squidc run . -- build && squidc build . -o /srv/server
+RUN mkdir -p /srv/code && cp -r code/try /srv/code/try && mv out /srv/out
 
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends libcurl4t64 zlib1g && rm -rf /var/lib/apt/lists/*

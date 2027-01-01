@@ -68,7 +68,7 @@ pub fn render(root: str, template: str, version: str, parts: HashMap(str, str)) 
 }
 
 test "template values, part indentation and line diagnostics" {
-    let root = if fs.exists("site/tests") { "site/tests/site" } else { "tests/site" }
+    let root = "tests/site"
     let parts: HashMap(str, str) = HashMap.new()
     parts["x"] = "<b>"
     assert_eq(render(root, "{{part:x}}", "", parts)?, "<b>")

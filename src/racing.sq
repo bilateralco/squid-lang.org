@@ -1,5 +1,5 @@
 //! The race of the front page, run for real: std/regex against the RegExp of the browser. `squidc build --target web` makes a module of
-//! it; `site/live/race.js` starts the other runner and tells how long it took.
+//! it; `live/race.js` starts the other runner and tells how long it took.
 import "std/regex"
 import "std/time"
 import "./runs"

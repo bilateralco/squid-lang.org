@@ -43,9 +43,9 @@ pub fn Sample.command(self: Sample) !alloc -> str {
 /// The names of the programs that `squidc build --target web` makes for the page, from the folder of the site.
 pub fn lively(root: str) !alloc !fs -> Result(Vec(str)) {
     fs.make_dir(root + "/build/live")?
-    let out = ["../examples/web"]
+    let out = ["squid/examples/web"]
     for file in fs.list(root + "/code/live")? {
-        fs.write_text("${root}/build/live/${file}", fs.read_text("${root}/../examples/${file}")? + "\n" + fs.read_text("${root}/code/live/${file}")?)?
+        fs.write_text("${root}/build/live/${file}", fs.read_text("${root}/squid/examples/${file}")? + "\n" + fs.read_text("${root}/code/live/${file}")?)?
         out.push("build/live/${file}")
     }
     out.sort()
@@ -91,13 +91,13 @@ pub fn page(root: str, program: str) !alloc !fs -> Result(markdown.Page) {
     page.html += "<p class=\"runs\">The first five run here in your browser, as you type.</p>\n"
     for s in all() {
         let files = if s.files.is_empty() { [s.file] } else { s.files }
-        let text = fs.read_text("${root}/../examples/${files[0]}.sq")?
+        let text = fs.read_text("${root}/squid/examples/${files[0]}.sq")?
         page.headings.push(markdown.Heading { level: 2, id: s.file, text: s.title })
         let can = effects(text).map(|e| "<span><i class=\"cell on e-${e}\"></i>!${e}</span>").join("")
         page.html += "<section class=\"sample\"><h2 id=\"${s.file}\">${s.title}</h2><p>${html.escape(parts(text).about)}.</p>\n"
         page.html += "<p class=\"can\">${if can == "" { "<span>nothing but compute</span>" } else { can }}</p>\n${s.demo()}"
         for f in files {
-            let code = fs.read_text("${root}/../examples/${f}.sq")?
+            let code = fs.read_text("${root}/squid/examples/${f}.sq")?
             if files.len() > 1 { page.html += "<p class=\"file\">examples/${f}.sq</p>\n" }
             page.html += "<pre><code>${highlight.html(parts(code).code)}</code></pre>"
         }
@@ -106,7 +106,7 @@ pub fn page(root: str, program: str) !alloc !fs -> Result(markdown.Page) {
         if files.len() == 1 { page.html += "<p class=\"more\"><a href=\"/try/${s.file}\">Change it and see what the compiler says</a></p>" }
         page.html += "${s.after}</section>\n"
     }
-    page.html += "<p>Larger ones: <a href=\"https://github.com/bilateralco/squid-lang/tree/main/site\">this website</a> and <a href=\"https://github.com/bilateralco/squid-lang/tree/main/self\">the compiler</a>.</p>\n<script type=\"module\" src=\"/run/${program}/examples.js\"></script>"
+    page.html += "<p>Larger ones: <a href=\"https://github.com/bilateralco/squid-lang.org\">this website</a> and <a href=\"https://github.com/bilateralco/squid-lang/tree/main/self\">the compiler</a>.</p>\n<script type=\"module\" src=\"/run/${program}/examples.js\"></script>"
     .ok(page)
 }
 

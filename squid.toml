@@ -3,6 +3,6 @@ name = "site"
 version = "1.0.0"
 entry = "src/main.sq"
 
-# The compiler, for "Try Squid". Its library is packed first: `squidc run self/pack.sq` in the folder above.
+# The compiler, for "Try Squid". Its library is packed first: `squidc run self/pack.sq` in `squid/`.
 [dependencies]
-squidc = { path = "../self", effects = ["alloc", "env", "fs", "panic"] }
+squidc = { path = "squid/self", effects = ["alloc", "env", "fs", "panic"] }

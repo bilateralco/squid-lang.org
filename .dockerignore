@@ -1,0 +1,15 @@
+.git
+**/.git
+.claude
+build
+out
+tmp
+**/__pycache__
+squid/.tools
+squid/.zig-cache
+squid/zig-out
+squid/tmp
+squid/evals/cache
+squid/evals/results
+squid/self/src/library.sq
+squid/self/build

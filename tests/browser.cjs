@@ -1,5 +1,5 @@
 // Tries what runs live on the front page in real browsers, with Playwright: the water, the editor, the race, the shoal, the colony and the threads.
-//   NODE_PATH=... node site/tests/browser.cjs [desktop phone without webkit examples editor race shoal colony threads slow]     AT=http://127.0.0.1:4173 for another address
+//   NODE_PATH=... node tests/browser.cjs [desktop phone without webkit examples editor race shoal colony threads slow]     AT=http://127.0.0.1:4173 for another address
 const { chromium, webkit } = require('playwright-core')
 const at = process.env.AT || 'http://127.0.0.1:4173'
 const want = (what, ok, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) process.exitCode = 1 }
